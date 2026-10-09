@@ -629,6 +629,8 @@ xcvrTrimStatus_t XCVR_TRIM_MeasDcResid(xcvr_fine_dc_trim_t * fine_offsets)
         }
     }
 
+    dbg_ram_release(); /* Disable the DBG RAM capture page to prevent accidental triggering */
+
     return status;
 }
 

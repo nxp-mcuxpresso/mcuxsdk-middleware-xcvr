@@ -2592,31 +2592,21 @@ xcvrStatus_t XCVR_FastBackupRestore(const uint32_t *desc_ptr,
     return status;
 }
 
-static const uint32_t xcvr_backup_descriptor[8] = {
-    PR2IPS_DESCRIPTOR(PR2IPS_BURST_XFER, sizeof(XCVR_MISC_Type) >> 2, XCVR_MISC),
-    PR2IPS_DESCRIPTOR(PR2IPS_BURST_XFER, sizeof(GEN4PHY_Type) >> 2, XCVR_2P4GHZ_PHY),
-    PR2IPS_DESCRIPTOR(PR2IPS_BURST_XFER, sizeof(XCVR_PLL_DIG_Type) >> 2, XCVR_PLL_DIG),
-    PR2IPS_DESCRIPTOR(PR2IPS_BURST_XFER, sizeof(XCVR_RX_DIG_Type) >> 2, XCVR_RX_DIG),
-    PR2IPS_DESCRIPTOR(PR2IPS_BURST_XFER, sizeof(XCVR_TSM_Type) >> 2, XCVR_TSM),
-    PR2IPS_DESCRIPTOR(PR2IPS_BURST_XFER, sizeof(XCVR_TX_DIG_Type) >> 2, XCVR_TX_DIG),
-    PR2IPS_DESCRIPTOR(PR2IPS_BURST_XFER, sizeof(XCVR_ANALOG_Type) >> 2, XCVR_ANALOG),
-    PR2IPS_DESCRIPTOR(PR2IPS_BURST_XFER, sizeof(RBME_Type) >> 2, RBME),
-};
-
-#if defined(SAVE_RESTORE_15P4) || defined(SAVE_RESTORE_BLE)
-
 typedef struct
 {
     uint32_t size;
     uint32_t addr;
 } pr2ips_reg_set_desc_t;
 
-/* max(sizeof(reg_set_15p4_descriptors), sizeof(reg_set_ble_descriptors)) / sizeof(pr2ips_reg_set_desc_t) */
-#define MAX_REG_SET_COUNT        8U
+#define PR2IPS_REG_SET_DESC(__name)    { (uint32_t)(sizeof(__name ## _Type) >> 2),  (uint32_t)__name }
+#define PR2IPS_REG_SET_MANUAL_DESC(__name, __size_words)    { (uint32_t)(__size_words),  (uint32_t)(__name) } /* Used to force manual address and size for smaller blocks. */
 
-/* max(XCVR_15P4_BACKUP_DESC_SIZE, XCVR_BLE_BACKUP_DESC_SIZE) */
-#define MAX_BACKUP_DESC_SIZE     11U
-
+/* Backup includes 802.15.4 or not, based on FSL_FEATURE_SOC_ZLL_COUNT flag */
+#if defined(FSL_FEATURE_SOC_ZLL_COUNT) && (FSL_FEATURE_SOC_ZLL_COUNT == 1)
+#define MAX_BACKUP_DESC_SIZE     15U
+#else
+#define MAX_BACKUP_DESC_SIZE     14U
+#endif /* defined(FSL_FEATURE_SOC_ZLL_COUNT) && (FSL_FEATURE_SOC_ZLL_COUNT == 1) */
 
 /* Helper function that takes in a list of register sets and converts it into a list of backup-descriptrs.
  * That list is then used as an input to XCVR_FastBackupRestore(). This is needed since some of the registers sets
@@ -2633,7 +2623,7 @@ static void XCVR_CreateBackupDescriptors(const pr2ips_reg_set_desc_t *reg_sets, 
         return;
     }
 
-    reg_set_count = MIN(reg_set_count, MAX_REG_SET_COUNT);
+    reg_set_count = MIN(reg_set_count, MAX_BACKUP_DESC_SIZE);
     desc_len      = MIN(desc_len, MAX_BACKUP_DESC_SIZE);
 
     for (uint8_t i = 0; i < reg_set_count; i++)
@@ -2659,36 +2649,12 @@ static void XCVR_CreateBackupDescriptors(const pr2ips_reg_set_desc_t *reg_sets, 
     }
 }
 
-#define PR2IPS_REG_SET_DESC(__name)    { (uint32_t)(sizeof(__name ## _Type) >> 2),  (uint32_t)__name }
-
-#if defined(SAVE_RESTORE_15P4)
-
-static const pr2ips_reg_set_desc_t reg_set_15p4_descriptors[] = {
+/* Register blocks base and sizes for generating descriptors with 64 word burst limit */
+static const pr2ips_reg_set_desc_t reg_set_all_descriptors[] = {
     PR2IPS_REG_SET_DESC(XCVR_MISC),
+#if defined(FSL_FEATURE_SOC_ZLL_COUNT) && (FSL_FEATURE_SOC_ZLL_COUNT == 1)
     PR2IPS_REG_SET_DESC(XCVR_ZBDEMOD),
-    PR2IPS_REG_SET_DESC(XCVR_PLL_DIG),
-    PR2IPS_REG_SET_DESC(XCVR_RX_DIG),
-    PR2IPS_REG_SET_DESC(XCVR_TSM),
-    PR2IPS_REG_SET_DESC(XCVR_TX_DIG),
-    PR2IPS_REG_SET_DESC(XCVR_ANALOG),
-    PR2IPS_REG_SET_DESC(RBME),
-};
-
-uint32_t xcvr_15p4_backup_descriptors[XCVR_15P4_BACKUP_DESC_SIZE];
-
-void XCVR_Create15p4BackupDescriptors()
-{
-    uint8_t reg_set_count = sizeof(reg_set_15p4_descriptors) / sizeof(reg_set_15p4_descriptors[0]);
-
-    XCVR_CreateBackupDescriptors(reg_set_15p4_descriptors, reg_set_count, xcvr_15p4_backup_descriptors, XCVR_15P4_BACKUP_DESC_SIZE);
-}
-
-#endif /* SAVE_RESTORE_15P4 */
-
-#if defined(SAVE_RESTORE_BLE)
-
-static const pr2ips_reg_set_desc_t reg_set_ble_descriptors[] = {
-    PR2IPS_REG_SET_DESC(XCVR_MISC),
+#endif /* defined(FSL_FEATURE_SOC_ZLL_COUNT) && (FSL_FEATURE_SOC_ZLL_COUNT == 1) */
     PR2IPS_REG_SET_DESC(GEN4PHY),
     PR2IPS_REG_SET_DESC(XCVR_PLL_DIG),
     PR2IPS_REG_SET_DESC(XCVR_RX_DIG),
@@ -2696,19 +2662,17 @@ static const pr2ips_reg_set_desc_t reg_set_ble_descriptors[] = {
     PR2IPS_REG_SET_DESC(XCVR_TX_DIG),
     PR2IPS_REG_SET_DESC(XCVR_ANALOG),
     PR2IPS_REG_SET_DESC(RBME),
+    PR2IPS_REG_SET_MANUAL_DESC(&(RADIO_CTRL->RF_CTRL),3U), /* Backup 3 words starting at RF_CTRL register */
+    PR2IPS_REG_SET_MANUAL_DESC(&(RADIO_CTRL->PACKET_RAM_CTRL),2U), /* Backup 2 words starting at PACKET_RAM_CTRL register */
 };
+uint32_t xcvr_backup_descriptor[MAX_BACKUP_DESC_SIZE];
 
-uint32_t xcvr_ble_backup_descriptors[XCVR_BLE_BACKUP_DESC_SIZE];
-
-void XCVR_CreateBleBackupDescriptors()
+void XCVR_CreateAllBackupDescriptors()
 {
-    uint8_t reg_set_count = sizeof(reg_set_ble_descriptors) / sizeof(reg_set_ble_descriptors[0]);
+    static uint8_t reg_set_count = sizeof(reg_set_all_descriptors) / sizeof(reg_set_all_descriptors[0]);
 
-    XCVR_CreateBackupDescriptors(reg_set_15p4_descriptors, reg_set_count, xcvr_15p4_backup_descriptors, XCVR_BLE_BACKUP_DESC_SIZE);
+    XCVR_CreateBackupDescriptors(reg_set_all_descriptors, reg_set_count, xcvr_backup_descriptor, MAX_BACKUP_DESC_SIZE);
 }
-
-#endif /* SAVE_RESTORE_BLE */
-#endif /* SAVE_RESTORE_15P4 || defined(SAVE_RESTORE_BLE */
 
 #if defined(SUPPORT_LIF_RBME_BU_PREP) && (SUPPORT_LIF_RBME_BU_PREP == 1)
 static void XCVR_LIF_RBME_PrepareBackup(void)
@@ -2728,13 +2692,14 @@ xcvrStatus_t XCVR_LIF_RBME_Backup(void)
 #endif /* SUPPORT_LIF_RBME_BU_PREP = 1 */
 
     /* Backup XCVR and RBME registers to TX PKT RAM */
-    return XCVR_FastBackupRestore((const uint32_t *)xcvr_backup_descriptor, 8, TX_PKT_RAM_SEL, 0, false);
+    XCVR_CreateAllBackupDescriptors(); /* Translate register blocks to descriptors (resolving 64 word burst limit). */
+    return XCVR_FastBackupRestore((const uint32_t *)xcvr_backup_descriptor, MAX_BACKUP_DESC_SIZE, TX_PKT_RAM_SEL, 0, false);
 }
 
 xcvrStatus_t XCVR_LIF_RBME_Restore(void)
 {
     /* Restore XCVR and RBME registers from TX PKT RAM */
-    return XCVR_FastBackupRestore((const uint32_t *)xcvr_backup_descriptor, 8, TX_PKT_RAM_SEL, 0, true);
+    return XCVR_FastBackupRestore((const uint32_t *)xcvr_backup_descriptor, MAX_BACKUP_DESC_SIZE, TX_PKT_RAM_SEL, 0, true);
 }
 
 #endif /* defined(NXP_RADIO_GEN) && (NXP_RADIO_GEN >= 470) */
