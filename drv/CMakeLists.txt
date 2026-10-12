@@ -8,6 +8,9 @@ set(CMAKE_TOOLCHAIN_FILE "${CMAKE_CURRENT_SOURCE_DIR}/iar.cmake" CACHE FILEPATH 
 
 project(XCVR_library C)
 
+# Export compile_commands.json for tooling/IDE integration
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 set(SDK_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../..")
 
 set(CONFIG_MCUX_COMPONENT_middleware.wireless.xcvr ON)
@@ -15,6 +18,10 @@ set(CONFIG_MCUX_COMPONENT_middleware.wireless.xcvr ON)
 # Platform selection option
 set(PLATFORM_TARGET "kw47_mcxw72x_nbu" CACHE STRING "Target platform")
 set_property(CACHE PLATFORM_TARGET PROPERTY STRINGS "kw47_mcxw72x_nbu" "kw43_mcxw70_nbu")
+
+# FPGA target selection (0 = silicon/default, 1 = FPGA). Consumed by platform.cmake.
+set(FPGA_TARGET 0 CACHE STRING "FPGA target (0 or 1)")
+set_property(CACHE FPGA_TARGET PROPERTY STRINGS "0" "1")
 
 # Validate platform selection
 if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${PLATFORM_TARGET}")

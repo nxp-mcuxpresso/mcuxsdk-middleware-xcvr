@@ -5,10 +5,12 @@
 # Default values
 DEFAULT_PLATFORM="kw47_mcxw72x_nbu"
 DEFAULT_BUILD_TYPE="MinSizeRel"
+DEFAULT_FPGA_TARGET="0"
 
 # Initialize variables with defaults
 PLATFORM="$DEFAULT_PLATFORM"
 BUILD_TYPE="$DEFAULT_BUILD_TYPE"
+FPGA_TARGET="$DEFAULT_FPGA_TARGET"
 
 # Function to display usage
 usage() {
@@ -19,6 +21,7 @@ usage() {
     echo "  -p, --platform PLATFORM    Target platform (default: $DEFAULT_PLATFORM)"
     echo "  -b, --build-type TYPE       Build type (default: $DEFAULT_BUILD_TYPE)"
     echo "                              Valid types: Debug, Release, MinSizeRel, RelWithDebInfo"
+    echo "  -f, --fpga TARGET           FPGA target 0 or 1 (default: $DEFAULT_FPGA_TARGET)"
     echo "  -h, --help                  Show this help message"
     echo ""
     echo "Examples:"
@@ -37,6 +40,10 @@ while [[ $# -gt 0 ]]; do
             ;;
         -b|--build-type)
             BUILD_TYPE="$2"
+            shift 2
+            ;;
+        -f|--fpga)
+            FPGA_TARGET="$2"
             shift 2
             ;;
         -h|--help)
@@ -73,10 +80,22 @@ case $PLATFORM in
         ;;
 esac
 
+# Validate FPGA target
+case $FPGA_TARGET in
+    0|1)
+        ;;
+    *)
+        echo "Error: Invalid FPGA target '$FPGA_TARGET'"
+        echo "Valid FPGA targets: 0, 1"
+        exit 1
+        ;;
+esac
+
 # Display build configuration
 echo "Build Configuration:"
-echo "  Platform:   $PLATFORM"
-echo "  Build Type: $BUILD_TYPE"
+echo "  Platform:    $PLATFORM"
+echo "  Build Type:  $BUILD_TYPE"
+echo "  FPGA Target: $FPGA_TARGET"
 echo ""
 
 # Clean and build
@@ -84,7 +103,7 @@ echo "Cleaning previous build..."
 rm -rf build
 
 echo "Configuring build..."
-if ! cmake -S./ -B./build -G Ninja -DCMAKE_BUILD_TYPE="$BUILD_TYPE" -DPLATFORM_TARGET="$PLATFORM"; then
+if ! cmake -S./ -B./build -G Ninja -DCMAKE_BUILD_TYPE="$BUILD_TYPE" -DPLATFORM_TARGET="$PLATFORM" -DFPGA_TARGET="$FPGA_TARGET" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON; then
     echo "Error: CMake configuration failed"
     exit 1
 fi

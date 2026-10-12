@@ -7,7 +7,7 @@ set(CONFIG_MCUX_COMPONENT_middleware.wireless.xcvr.gen475 ON)
 # Platform-specific configuration for kw47_mcxw72x_nbu
 set(PLATFORM_DEFINES
 	CPU_KW43B43ZC7MFT_NBU
-	FPGA_TARGET=0
+	FPGA_TARGET=${FPGA_TARGET}
 	HDI_BUS=0
 	RF_OSC_26MHZ=0
 	NXP_RADIO_GEN=475
