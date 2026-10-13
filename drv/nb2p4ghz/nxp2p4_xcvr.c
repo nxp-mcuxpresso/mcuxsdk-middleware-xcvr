@@ -9,6 +9,9 @@
 #include "nxp2p4_xcvr.h"
 #include "nxp_xcvr_trim.h"
 #include <math.h>
+#include "dma_capture.h" /* Support fast backup/restore preparation */
+#include "dbg_ram_capture.h" /* Support fast backup/restore preparation */
+#include "nxp_xcvr_lcl_ctrl.h" /* Support fast backup/restore preparation */
 
 /*******************************************************************************
  * Definitions
@@ -2599,13 +2602,12 @@ typedef struct
 } pr2ips_reg_set_desc_t;
 
 #define PR2IPS_REG_SET_DESC(__name)    { (uint32_t)(sizeof(__name ## _Type) >> 2),  (uint32_t)__name }
-#define PR2IPS_REG_SET_MANUAL_DESC(__name, __size_words)    { (uint32_t)(__size_words),  (uint32_t)(__name) } /* Used to force manual address and size for smaller blocks. */
 
 /* Backup includes 802.15.4 or not, based on FSL_FEATURE_SOC_ZLL_COUNT flag */
 #if defined(FSL_FEATURE_SOC_ZLL_COUNT) && (FSL_FEATURE_SOC_ZLL_COUNT == 1)
-#define MAX_BACKUP_DESC_SIZE     15U
+#define MAX_BACKUP_DESC_SIZE     13U
 #else
-#define MAX_BACKUP_DESC_SIZE     14U
+#define MAX_BACKUP_DESC_SIZE     12U
 #endif /* defined(FSL_FEATURE_SOC_ZLL_COUNT) && (FSL_FEATURE_SOC_ZLL_COUNT == 1) */
 
 /* Helper function that takes in a list of register sets and converts it into a list of backup-descriptrs.
@@ -2662,8 +2664,6 @@ static const pr2ips_reg_set_desc_t reg_set_all_descriptors[] = {
     PR2IPS_REG_SET_DESC(XCVR_TX_DIG),
     PR2IPS_REG_SET_DESC(XCVR_ANALOG),
     PR2IPS_REG_SET_DESC(RBME),
-    PR2IPS_REG_SET_MANUAL_DESC(&(RADIO_CTRL->RF_CTRL),3U), /* Backup 3 words starting at RF_CTRL register */
-    PR2IPS_REG_SET_MANUAL_DESC(&(RADIO_CTRL->PACKET_RAM_CTRL),2U), /* Backup 2 words starting at PACKET_RAM_CTRL register */
 };
 uint32_t xcvr_backup_descriptor[MAX_BACKUP_DESC_SIZE];
 
@@ -2674,22 +2674,23 @@ void XCVR_CreateAllBackupDescriptors()
     XCVR_CreateBackupDescriptors(reg_set_all_descriptors, reg_set_count, xcvr_backup_descriptor, MAX_BACKUP_DESC_SIZE);
 }
 
-#if defined(SUPPORT_LIF_RBME_BU_PREP) && (SUPPORT_LIF_RBME_BU_PREP == 1)
 static void XCVR_LIF_RBME_PrepareBackup(void)
 {
-    /* TODO: We may want to look a little deeper into the state of the XCVR when this backup is being performed in
-     * order to ensure that the restored registers don't cause unexpected behaviors. For example, "enable" or "go"
-     * bits need to be cleared before backup so that restoring registers doesn't start some XCVR activity unexpectedly.
-     * */
+    /* Clear DMA and DBG RAM pages to ensure no false starts for captures */
+    dbg_ram_release();
+    dma_release();
+
+    /* Make sure RSM is stopped. */
+    XCVR_LCL_RsmStopAbort(true);
+    
+    /* Make sure both TX and RX enables are cleared. */
+    XCVR_TSM->CTRL &= ~(XCVR_TSM_CTRL_FORCE_RX_EN_MASK | XCVR_TSM_CTRL_FORCE_TX_EN_MASK); /* Force everything off */
+    XCVR_WaitRxTxWd();
 }
-#endif /* SUPPORT_LIF_RBME_BU_PREP = 1 */
 
 xcvrStatus_t XCVR_LIF_RBME_Backup(void)
 {
-#if defined(SUPPORT_LIF_RBME_BU_PREP) && (SUPPORT_LIF_RBME_BU_PREP == 1)
-    /* TODO: */
-    XCVR_LIF_RBME_PrepareBackup();
-#endif /* SUPPORT_LIF_RBME_BU_PREP = 1 */
+    XCVR_LIF_RBME_PrepareBackup(); /* Make sure we're not backing up any active radio enables */
 
     /* Backup XCVR and RBME registers to TX PKT RAM */
     XCVR_CreateAllBackupDescriptors(); /* Translate register blocks to descriptors (resolving 64 word burst limit). */
