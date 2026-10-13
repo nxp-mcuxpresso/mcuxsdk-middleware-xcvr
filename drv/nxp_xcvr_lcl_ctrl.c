@@ -758,7 +758,7 @@ static void XCVR_LCL_SetupRSMForRanging(const xcvr_lcl_rsm_config_t *rsm_setting
 static xcvrLclStatus_t XCVR_LCL_SetupPARamping(const xcvr_lcl_rsm_config_t *rsm_settings_ptr);
 #if defined(NXP_RADIO_GEN) && (NXP_RADIO_GEN >= 470)
 static void XCVR_LCL_ConfigureInlinePhaseReturn(const xcvr_lcl_rsm_config_t *rsm_settings_ptr);
-static void XCVR_LCL_ConfigureNADMFeature(bool rate_is_2mbps);
+static void XCVR_LCL_ConfigureNADMFeature(const xcvr_lcl_rsm_config_t *rsm_settings_ptr, bool rate_is_2mbps);
 #if defined(NXP_RADIO_GEN) && (NXP_RADIO_GEN >= 475) /* MW30 */
 static void XCVR_LCL_ConfigureRxTxPhaseCompensation(const xcvr_lcl_rsm_config_t *rsm_settings_ptr);
 #endif /* defined(NXP_RADIO_GEN) && (NXP_RADIO_GEN >= 475)  */
@@ -967,7 +967,7 @@ static void XCVR_LCL_SetupRXDIGForRanging(const xcvr_lcl_rsm_config_t *rsm_setti
 
 #if defined(NXP_RADIO_GEN) && (NXP_RADIO_GEN >= 470) /* NADM only available on KW47 */
     /* Setup NADM feature */
-    XCVR_LCL_ConfigureNADMFeature(rate_is_2mbps);
+    XCVR_LCL_ConfigureNADMFeature(rsm_settings_ptr,rate_is_2mbps);
 #endif /* defined(NXP_RADIO_GEN) && (NXP_RADIO_GEN >= 470)  */
 
         /* Setup RSSI and RXDIG output to DMA */
@@ -1337,7 +1337,7 @@ static void XCVR_LCL_ConfigureInlinePhaseReturn(const xcvr_lcl_rsm_config_t *rsm
 #endif /* defined(NXP_RADIO_GEN) && (NXP_RADIO_GEN >= 475) */
 }
 
-static void XCVR_LCL_ConfigureNADMFeature(bool rate_is_2mbps)
+static void XCVR_LCL_ConfigureNADMFeature(const xcvr_lcl_rsm_config_t *rsm_settings_ptr, bool rate_is_2mbps)
 {
 #if defined(NXP_RADIO_GEN) && (NXP_RADIO_GEN >= 470) /* NADM only available on KW47 */
     uint32_t temp;
@@ -1347,6 +1347,9 @@ static void XCVR_LCL_ConfigureNADMFeature(bool rate_is_2mbps)
         (XCVR_RX_DIG_NADM_CTRL_NADM_EN_MASK | XCVR_RX_DIG_NADM_CTRL_NADM_SRC(1U) |
          XCVR_RX_DIG_NADM_CTRL_NADM_DLY(4U) | XCVR_RX_DIG_NADM_CTRL_NADM_OFFSET(8U) |
          XCVR_RX_DIG_NADM_CTRL_NADM_DMD_LATENCY(9U) | XCVR_RX_DIG_NADM_CTRL_NADM_FIR_LATENCY(15U));
+#if defined(NXP_RADIO_GEN) && (NXP_RADIO_GEN >= 475)
+    XCVR_RX_DIG->NADM_CTRL |= XCVR_RX_DIG_NADM_CTRL_NADM_SIZE(rsm_settings_ptr->rtt_type);
+#endif
 
 #if defined(NADM_WA_OVERDROOP)  &&  (NADM_WA_OVERDROOP ==1)
     if (rate_is_2mbps)
