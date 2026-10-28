@@ -3842,7 +3842,8 @@ xcvrLclStatus_t XCVR_LCL_RsmCompCfo(int32_t cfo_in_hz)
 #else
         uint32_t utemp = (uint32_t)abs(cfo_in_hz);
 #endif /* USE_BUILTIN_FUNCTIONS == 1 */
-        int32_t itemp = (int32_t)(((utemp * 16384U) / 15625U));
+        utemp = ((utemp * 16384U) / 15625U);
+        int32_t itemp = (int32_t)(utemp);
         if (cfo_in_hz >= 0) 
         {
             /* Compensation is in the opposite direction of the CFO value, so we negate on the way in but not the way out */

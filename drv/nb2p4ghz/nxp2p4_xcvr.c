@@ -31,6 +31,11 @@
 link_layer_t map_mode_to_ll(radio_mode_t mode);
 uint16_t XCVR_IdentifyRadioVer(uint32_t radio_ver);
 #endif /* !defined(GCOV_DO_COVERAGE) */
+
+#if defined(NXP_RADIO_GEN) && (NXP_RADIO_GEN >= 470)
+void XCVR_CreateAllBackupDescriptors(void);
+#endif /* defined(NXP_RADIO_GEN) && (NXP_RADIO_GEN >= 470) */
+
 /*******************************************************************************
  * Variables
  ******************************************************************************/
@@ -2601,7 +2606,9 @@ typedef struct
     uint32_t addr;
 } pr2ips_reg_set_desc_t;
 
-#define PR2IPS_REG_SET_DESC(__name)    { (uint32_t)(sizeof(__name ## _Type) >> 2),  (uint32_t)__name }
+/* MISRA C-2012 Rule 20.12: __tname is used ONLY in token-paste form (##); __ptr is used ONLY
+ * in expanded form. No single parameter appears in both forms, satisfying Rule 20.12. */
+#define PR2IPS_REG_SET_DESC(__tname, __ptr)    { (uint32_t)(sizeof(__tname ## _Type) >> 2),  (uint32_t)(__ptr) }
 
 /* Backup includes 802.15.4 or not, based on FSL_FEATURE_SOC_ZLL_COUNT flag */
 #if defined(FSL_FEATURE_SOC_ZLL_COUNT) && (FSL_FEATURE_SOC_ZLL_COUNT == 1)
@@ -2653,21 +2660,22 @@ static void XCVR_CreateBackupDescriptors(const pr2ips_reg_set_desc_t *reg_sets, 
 
 /* Register blocks base and sizes for generating descriptors with 64 word burst limit */
 static const pr2ips_reg_set_desc_t reg_set_all_descriptors[] = {
-    PR2IPS_REG_SET_DESC(XCVR_MISC),
+    PR2IPS_REG_SET_DESC(XCVR_MISC,    XCVR_MISC),
 #if defined(FSL_FEATURE_SOC_ZLL_COUNT) && (FSL_FEATURE_SOC_ZLL_COUNT == 1)
-    PR2IPS_REG_SET_DESC(XCVR_ZBDEMOD),
+    PR2IPS_REG_SET_DESC(XCVR_ZBDEMOD, XCVR_ZBDEMOD),
 #endif /* defined(FSL_FEATURE_SOC_ZLL_COUNT) && (FSL_FEATURE_SOC_ZLL_COUNT == 1) */
-    PR2IPS_REG_SET_DESC(GEN4PHY),
-    PR2IPS_REG_SET_DESC(XCVR_PLL_DIG),
-    PR2IPS_REG_SET_DESC(XCVR_RX_DIG),
-    PR2IPS_REG_SET_DESC(XCVR_TSM),
-    PR2IPS_REG_SET_DESC(XCVR_TX_DIG),
-    PR2IPS_REG_SET_DESC(XCVR_ANALOG),
-    PR2IPS_REG_SET_DESC(RBME),
+    PR2IPS_REG_SET_DESC(GEN4PHY,      GEN4PHY),
+    PR2IPS_REG_SET_DESC(XCVR_PLL_DIG, XCVR_PLL_DIG),
+    PR2IPS_REG_SET_DESC(XCVR_RX_DIG,  XCVR_RX_DIG),
+    PR2IPS_REG_SET_DESC(XCVR_TSM,     XCVR_TSM),
+    PR2IPS_REG_SET_DESC(XCVR_TX_DIG,  XCVR_TX_DIG),
+    PR2IPS_REG_SET_DESC(XCVR_ANALOG,  XCVR_ANALOG),
+    PR2IPS_REG_SET_DESC(RBME,         RBME),
 };
-uint32_t xcvr_backup_descriptor[MAX_BACKUP_DESC_SIZE];
 
-void XCVR_CreateAllBackupDescriptors()
+static uint32_t xcvr_backup_descriptor[MAX_BACKUP_DESC_SIZE];
+
+void XCVR_CreateAllBackupDescriptors(void)
 {
     static uint8_t reg_set_count = sizeof(reg_set_all_descriptors) / sizeof(reg_set_all_descriptors[0]);
 
