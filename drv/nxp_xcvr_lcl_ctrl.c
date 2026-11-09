@@ -2967,29 +2967,19 @@ xcvrLclStatus_t XCVR_LCL_ConfigLclBlock(xcvr_lcl_rsm_config_t *rsm_settings_ptr,
                 0U); /* Don't' want a reference period, only the regular centered windows */
             if (rate == XCVR_RSM_RATE_1MBPS)
             {
-                offset = 1U;
-#if defined(NXP_RADIO_GEN) && (NXP_RADIO_GEN>=475)
-                /* CONNRF-1504 Optimize LCL_DMA_MASK_DELAY*/
-                XCVR_LCL_DMA_MASK_DELAY_CALC(RX_SETTLING_LATENCY_1MBPS, 
-                                       TX_DATA_FLUSH_DLY_1MBPS, 
-                                       XCVR_RSM_RATE_1MBPS,
-                                       dma_mask_delay);
-#else
-                dma_mask_delay = 7U;
-#endif
+                offset = 9U;
+                XCVR_LCL_DMA_MASK_DELAY_CALC(RX_SETTLING_LATENCY_1MBPS,
+                                            TX_DATA_FLUSH_DLY_1MBPS,
+                                            XCVR_RSM_RATE_1MBPS,
+                                            dma_mask_delay);
             }
             else
             {
-                offset = 0U;
-#if defined(NXP_RADIO_GEN) && (NXP_RADIO_GEN>=475)
-                /* CONNRF-1504 Optimize LCL_DMA_MASK_DELAY*/
-                XCVR_LCL_DMA_MASK_DELAY_CALC(RX_SETTLING_LATENCY_2MBPS, 
-                       TX_DATA_FLUSH_DLY_2MBPS, 
-                       XCVR_RSM_RATE_2MBPS,
-                       dma_mask_delay);
-#else
-                dma_mask_delay = 4U;
-#endif
+                offset = 16U;
+                XCVR_LCL_DMA_MASK_DELAY_CALC(RX_SETTLING_LATENCY_2MBPS,
+                                            TX_DATA_FLUSH_DLY_2MBPS,
+                                            XCVR_RSM_RATE_2MBPS,
+                                            dma_mask_delay);
             }
 
             XCVR_MISC->LCL_DMA_MASK_DELAY = XCVR_MISC_LCL_DMA_MASK_DELAY_DMA_MASK_DELAY_OFF(offset) |

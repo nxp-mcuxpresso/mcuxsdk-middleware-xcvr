@@ -197,22 +197,29 @@ extern "C" {
 #define RX_SYNC_DLY_2MBPS (7U)
 #endif /* defined(NXP_RADIO_GEN) && (NXP_RADIO_GEN >= 470)   */
 
-#if defined(NXP_RADIO_GEN) && (NXP_RADIO_GEN >= 475) 
-      /* CONNRF-1504 Optimize LCL_DMA_MASK_DELAY*/
+#if defined(NXP_RADIO_GEN) && (NXP_RADIO_GEN >= 470) 
+/* RTL simulation recommends:
+ *   - for 1Mbps: dma_mask_delay = rx_settling_latency + 1 - tx_data_flush + 7 samples
+ *   - for 2Mbps: dma_mask_delay = rx_settling_latency + 0 - tx_data_flush + 9 samples
+ *
+ * Measurement on silicon for correct alignement:
+ *   - for 1Mbps: dma_mask_delay = rx_settling_latency + 1 - tx_data_flush + 9 samples
+ *   - for 2Mbps: dma_mask_delay = rx_settling_latency + 0 - tx_data_flush + 16 samples
+ */
 #define XCVR_LCL_DMA_MASK_DELAY_CALC(rx_settling_latency, tx_data_flush, rate, dma_mask_delay)        \
     do {                                    \
         uint8_t tx_time = (tx_data_flush) + (uint8_t)(rate); \
         uint8_t rx_time = (rx_settling_latency) + 1U;        \
         if ( (bool)(tx_time > rx_time) ) \
         { \
-           (dma_mask_delay) = (uint8_t)0U;\
+            (dma_mask_delay) = (uint8_t)0U;\
         }\
         else \
         { \
             (dma_mask_delay) = (uint8_t)( (rx_settling_latency) + 1U -(tx_data_flush) -(uint8_t)(rate) );   \
         }\
     } while (false)
-#endif /* defined(NXP_RADIO_GEN) && (NXP_RADIO_GEN >= 475)   */
+#endif /* defined(NXP_RADIO_GEN) && (NXP_RADIO_GEN >= 470)   */
 
 /* DMA_MASK_CTRL Signal valid mask sel options */
 #define RSM_DMA_SIGNAL_VALID_MASK_SEL_DMA_MASK (1U << 0U) /*!< Enable capture using rsm or lcl dma mask */
