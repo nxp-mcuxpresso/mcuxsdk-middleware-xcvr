@@ -1598,17 +1598,19 @@ bool  XCVR_TRIM_ReadRttIfr(rf_ifr_rtt_trim_t * rtt_trim_values)
         /* Read from IFR memory space into unit64_t which represents half of an IFR phrase */
         /* Extract fields by first shifting and then masking, to avoid multiple masks for fields with identical widths */
         uint64_t packed_trim_value; 
-        uint64_t lower_half; /* kept for RCCAL, whose bits straddle the 64 bit half boundary on KW43/MW30 */
 #if !defined(GCOV_DO_COVERAGE) /* testability */
         packed_trim_value = XCVR_TRIM_ReadIFRHalfPhrase(RTT_IFR_PHRASE_OFFSET, RTT_IFR_LOWER);
 #elif defined(NXP_RADIO_GEN) && (NXP_RADIO_GEN >= 475)
         /* KW43/MW30 IFR1 sample "SS" (MCV-8812), words 0x01100210..0x0110021C = 646274E8 FFFFF13A 3B6F95AA FFFFFFFF.
          * Expected unpack: loc1/loc2 = 0xFF (unprogrammed), rccal = 11, att1M = 693, att2M = 950, loc2BT2 = 0xFF, att2BT2 = 0xFFF */
         packed_trim_value = 0xFFFFF13A646274E8ULL;
-#else
+#else /* KW47 unit test value */
         packed_trim_value = 0xa462b2d92c4b841c;
 #endif /* !defined(GCOV_DO_COVERAGE) */
+#if defined(NXP_RADIO_GEN) && (NXP_RADIO_GEN >= 475)
+        uint64_t lower_half; /* kept for RCCAL, whose bits straddle the 64 bit half boundary on KW43/MW30 */
         lower_half = packed_trim_value;
+#endif /* defined(NXP_RADIO_GEN) && (NXP_RADIO_GEN >= 475) */
         /* Extract rf_rtt_trim_localisation*** trims from LOWER half of IFR phrase */
         rtt_trim_values->rf_rtt_trim_localisation_1mbps = (uint8_t)((packed_trim_value>>RTT_TRIM_LOC_1MBPS_SHIFT)&RTT_TRIM_LOC_WIDTH_MASK);
         rtt_trim_values->rf_rtt_trim_localisation_2mbps = (uint8_t)((packed_trim_value>>RTT_TRIM_LOC_2MBPS_SHIFT)&RTT_TRIM_LOC_WIDTH_MASK);
