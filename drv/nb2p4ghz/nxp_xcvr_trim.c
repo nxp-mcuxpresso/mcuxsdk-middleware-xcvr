@@ -1598,22 +1598,36 @@ bool  XCVR_TRIM_ReadRttIfr(rf_ifr_rtt_trim_t * rtt_trim_values)
         /* Read from IFR memory space into unit64_t which represents half of an IFR phrase */
         /* Extract fields by first shifting and then masking, to avoid multiple masks for fields with identical widths */
         uint64_t packed_trim_value; 
+        uint64_t lower_half; /* kept for RCCAL, whose bits straddle the 64 bit half boundary on KW43/MW30 */
 #if !defined(GCOV_DO_COVERAGE) /* testability */
         packed_trim_value = XCVR_TRIM_ReadIFRHalfPhrase(RTT_IFR_PHRASE_OFFSET, RTT_IFR_LOWER);
+#elif defined(NXP_RADIO_GEN) && (NXP_RADIO_GEN >= 475)
+        /* KW43/MW30 IFR1 sample "SS" (MCV-8812), words 0x01100210..0x0110021C = 646274E8 FFFFF13A 3B6F95AA FFFFFFFF.
+         * Expected unpack: loc1/loc2 = 0xFF (unprogrammed), rccal = 11, att1M = 693, att2M = 950, loc2BT2 = 0xFF, att2BT2 = 0xFFF */
+        packed_trim_value = 0xFFFFF13A646274E8ULL;
 #else
         packed_trim_value = 0xa462b2d92c4b841c;
 #endif /* !defined(GCOV_DO_COVERAGE) */
+        lower_half = packed_trim_value;
         /* Extract rf_rtt_trim_localisation*** trims from LOWER half of IFR phrase */
         rtt_trim_values->rf_rtt_trim_localisation_1mbps = (uint8_t)((packed_trim_value>>RTT_TRIM_LOC_1MBPS_SHIFT)&RTT_TRIM_LOC_WIDTH_MASK);
         rtt_trim_values->rf_rtt_trim_localisation_2mbps = (uint8_t)((packed_trim_value>>RTT_TRIM_LOC_2MBPS_SHIFT)&RTT_TRIM_LOC_WIDTH_MASK);
         /* Extract rf_rtt_tg_*** trims from UPPER half of IFR phrase */
 #if !defined(GCOV_DO_COVERAGE) /* testability */
         packed_trim_value = XCVR_TRIM_ReadIFRHalfPhrase(RTT_IFR_PHRASE_OFFSET, RTT_IFR_UPPER);
+#elif defined(NXP_RADIO_GEN) && (NXP_RADIO_GEN >= 475)
+        packed_trim_value = 0xFFFFFFFF3B6F95AAULL; /* KW43/MW30 "SS" sample, upper half (see lower half above) */
 #else
         packed_trim_value = 0x40815e24b83246d9;
 #endif /* !defined(GCOV_DO_COVERAGE) */
         rtt_trim_values->rf_rtt_trim_localisation_2mbps_2BT =(uint8_t)((packed_trim_value>>RTT_TRIM_LOC_2MBPS_2BT_SHIFT)&RTT_TRIM_LOC_WIDTH_MASK);
-        rtt_trim_values->rf_rtt_tg_trim_rccal = (uint8_t)((packed_trim_value>>RTT_TRIM_TG_RCCAL_SHIFT)&RTT_TRIM_TG_RCCAL_WIDTH_MASK);
+#if defined(NXP_RADIO_GEN) && (NXP_RADIO_GEN >= 475)
+        /* KW43/MW30: RCCAL is IFR bits [66:62]: bits 1:0 from the top of the lower half, bits 4:2 from the bottom of the upper half */
+        rtt_trim_values->rf_rtt_tg_trim_rccal = (uint8_t)(((lower_half>>RTT_TRIM_TG_RCCAL_LOW_SHIFT)&RTT_TRIM_TG_RCCAL_LOW_WIDTH_MASK) |
+            (((packed_trim_value>>RTT_TRIM_TG_RCCAL_HIGH_SHIFT)&RTT_TRIM_TG_RCCAL_HIGH_WIDTH_MASK)<<RTT_TRIM_TG_RCCAL_HIGH_POSITION));
+#else
+        rtt_trim_values->rf_rtt_tg_trim_rccal = (uint8_t)((packed_trim_value>>RTT_TRIM_TG_RCCAL_HIGH_SHIFT)&RTT_TRIM_TG_RCCAL_HIGH_WIDTH_MASK);
+#endif /* defined(NXP_RADIO_GEN) && (NXP_RADIO_GEN >= 475) */
         rtt_trim_values->rf_rtt_tg_attenuation_1mbps = (uint16_t)((packed_trim_value>>RTT_TRIM_TG_1MBPS_ATTEN_SHIFT)&RTT_TRIM_TG_ATTEN_WIDTH_MASK);
         rtt_trim_values->rf_rtt_tg_attenuation_2mbps = (uint16_t)((packed_trim_value>>RTT_TRIM_TG_2MBPS_ATTEN_SHIFT)&RTT_TRIM_TG_ATTEN_WIDTH_MASK);
         rtt_trim_values->rf_rtt_tg_attenuation_2mbps_2BT = (uint16_t)((packed_trim_value>>RTT_TRIM_TG_2MBPS2BT_ATTEN_SHIFT)&RTT_TRIM_TG_ATTEN_WIDTH_MASK);

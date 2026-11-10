@@ -105,16 +105,37 @@ typedef uint8_t DAC_SWEEP_STEP2_t;
 #define IQMC_PHASE_SZ   (12)
 #define IQMC_PACK_GAIN_MASK    (0x7FFU)
 #define IQMC_PACK_PHASE_MASK   (0xFFFU)
+#define RTT_TRIM_LOC_WIDTH_MASK  (0xFFU)  /* 8 bit field width mask - ONLY FOR USE AFTER SHIFTING! */
+#define RTT_TRIM_TG_RCCAL_WIDTH_MASK  (0x1FU)  /* 5 bit field width mask - ONLY FOR USE AFTER SHIFTING! */
+#define RTT_TRIM_TG_ATTEN_WIDTH_MASK  (0xFFFU)  /* 12 bit field width mask - ONLY FOR USE AFTER SHIFTING! */
+#if defined(NXP_RADIO_GEN) && (NXP_RADIO_GEN >= 475)
+/* KW43 / MW30 IFR1 phrase 0x021 (MW30_IFR_map.xlsx rev 1.71): no 2-bit spare after the IQMC fields, so every RTT
+ * field starts 2 bits lower than on KW47. Bit positions are given within the 128-bit phrase; _LOWER = bits [63:0], _UPPER = bits [127:64]. */
+#define RTT_TRIM_LOC_1MBPS_SHIFT  (46U)  /* [53:46]   location of the 1Mbps trim within the IFR phrase (LOWER half) */
+#define RTT_TRIM_LOC_2MBPS_SHIFT  (54U)  /* [61:54]   location of the 2Mbps trim within the IFR phrase (LOWER half) */
+#define RTT_TRIM_TG_RCCAL_LOW_SHIFT  (62U)  /* [63:62]   RCCAL bits 1:0 in the top of the LOWER half */
+#define RTT_TRIM_TG_RCCAL_LOW_WIDTH_MASK  (0x3U)  /* 2 bit mask - ONLY FOR USE AFTER SHIFTING! */
+#define RTT_TRIM_TG_RCCAL_HIGH_SHIFT  (0U)  /* [66:64]   RCCAL bits 4:2 in the bottom of the UPPER half */
+#define RTT_TRIM_TG_RCCAL_HIGH_WIDTH_MASK  (0x7U)  /* 3 bit mask - ONLY FOR USE AFTER SHIFTING! */
+#define RTT_TRIM_TG_RCCAL_HIGH_POSITION  (2U)  /* position of the UPPER-half bits within the assembled 5 bit RCCAL value */
+#define RTT_TRIM_LOC_2MBPS_2BT_SHIFT  (96U-64U)  /* [103:96]  2Mbps 2BT trim (UPPER half) */
+#define RTT_TRIM_TG_1MBPS_ATTEN_SHIFT  (67U-64U)  /* [78:67]   1Mbps atten (UPPER half) */
+#define RTT_TRIM_TG_2MBPS_ATTEN_SHIFT  (84U-64U)  /* [95:84]   2Mbps atten (UPPER half) */
+#define RTT_TRIM_TG_2MBPS2BT_ATTEN_SHIFT  (104U-64U)  /* [115:104] 2Mbps 2BT atten (UPPER half) */
+#else
+/* KW47 Radio IFR1 msf_soctrim2 phrase 0x182 (KW47_IFRMAP.xlsx rev 2.5): 2 spare bits [47:46] precede the RTT fields */
 #define RTT_TRIM_LOC_1MBPS_SHIFT  (48U)  /* location of the 1Mbps trim within the IFR phrase (lower half) */
 #define RTT_TRIM_LOC_2MBPS_SHIFT  (56U)  /* location of the 2Mbps trim within the IFR phrase (lower half) */
-#define RTT_TRIM_LOC_WIDTH_MASK  (0xFFU)  /* 8 bit field width mask - ONLY FOR USE AFTER SHIFTING! */
+#define RTT_TRIM_TG_RCCAL_LOW_SHIFT  (0U)  /* unused on KW47: RCCAL lies entirely in the upper half */
+#define RTT_TRIM_TG_RCCAL_LOW_WIDTH_MASK  (0x0U)
+#define RTT_TRIM_TG_RCCAL_HIGH_SHIFT  (64U-64U)  /* location of the RCCAL trim within the IFR phrase (UPPER half) */
+#define RTT_TRIM_TG_RCCAL_HIGH_WIDTH_MASK  (0x1FU)  /* 5 bit mask - ONLY FOR USE AFTER SHIFTING! */
+#define RTT_TRIM_TG_RCCAL_HIGH_POSITION  (0U)
 #define RTT_TRIM_LOC_2MBPS_2BT_SHIFT  (98U-64U)  /* location of the 2Mbps 2BT trim within the IFR phrase (UPPER half) */
-#define RTT_TRIM_TG_RCCAL_SHIFT  (64U-64U)  /* location of the RCCAL trim within the IFR phrase (UPPER half) */
-#define RTT_TRIM_TG_RCCAL_WIDTH_MASK  (0x1FU)  /* 5 bit field width mask - ONLY FOR USE AFTER SHIFTING! */
 #define RTT_TRIM_TG_1MBPS_ATTEN_SHIFT  (69U-64U)  /* location of the 1Mbps atten trim within the IFR phrase (UPPER half) */
 #define RTT_TRIM_TG_2MBPS_ATTEN_SHIFT  (86U-64U)  /* location of the 2Mbps atten trim within the IFR phrase (UPPER half) */
 #define RTT_TRIM_TG_2MBPS2BT_ATTEN_SHIFT  (106U-64U)  /* location of the 2Mbps 2BT atten trim within the IFR phrase (UPPER half) */
-#define RTT_TRIM_TG_ATTEN_WIDTH_MASK  (0xFFFU)  /* 12 bit field width mask - ONLY FOR USE AFTER SHIFTING! */
+#endif /* defined(NXP_RADIO_GEN) && (NXP_RADIO_GEN >= 475) */
 
 
 /* Address constants for IQMC & RTT trim download from IFR */
