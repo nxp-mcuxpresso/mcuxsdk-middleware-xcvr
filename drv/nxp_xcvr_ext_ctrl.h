@@ -837,6 +837,19 @@ void XCVR_LCL_DeInit(void);
  */
 bool XCVR_LCL_GetEn(void);
 
+#if defined(NXP_RADIO_GEN) && (NXP_RADIO_GEN >= 400)
+/*!
+ * @brief Register a callback for the LANT_SW interrupt.
+ *
+ * This function registers the callback (and the user data passed to it) that RF_LANT_SW_IRQHandler() calls after
+ * it has cleared the LANT_SW interrupt flag. Registering a new callback replaces the previous one.
+ *
+ * @param[in] fptr Function pointer to the callback. Pass in NULLPTR to de-register the callback.
+ * @param[in] userData Pointer passed unchanged to the callback. May be NULLPTR.
+ */
+void XCVR_LCL_RegisterLantSwCb(lant_sw_callback fptr, void *userData);
+#endif /* defined(NXP_RADIO_GEN) && (NXP_RADIO_GEN >= 400) */
+
 #if defined(NXP_RADIO_GEN) && (NXP_RADIO_GEN >= 450)
 #if defined(SUPPORT_AOA_AOD_IN_XCVR) && (SUPPORT_AOA_AOD_IN_XCVR == 1)
 

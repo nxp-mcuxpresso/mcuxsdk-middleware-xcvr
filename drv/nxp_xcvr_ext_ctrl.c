@@ -67,7 +67,7 @@ static lclRxTxMode_t lcl_patt_match_mode = gLclRxTxNone;
 
 #if defined(NXP_RADIO_GEN) && (NXP_RADIO_GEN >= 400)
 /* LCL LANT SW handler structs */
-static lant_sw_handler_t lant_sw_handler;
+static lant_sw_handler_t lant_sw_handler = {NULLPTR, NULLPTR};
 #endif
 
 #if defined(NXP_RADIO_GEN) && (NXP_RADIO_GEN >= 450) /* Only applies for Gen 4.5 */
@@ -2604,6 +2604,16 @@ bool XCVR_LCL_GetEn(void)
 }
 
 #if defined(NXP_RADIO_GEN) && (NXP_RADIO_GEN >= 400)
+
+void XCVR_LCL_RegisterLantSwCb(lant_sw_callback fptr, void *userData)
+{
+    /* The callback pointer is invalidated first and published last, so that RF_LANT_SW_IRQHandler() never
+     * calls a new callback with the old user data, or the old callback with the new user data. Each pointer
+     * store is a single aligned word write on the target, which is atomic with respect to the interrupt. */
+    lant_sw_handler.user_callback = NULLPTR;
+    lant_sw_handler.userData      = userData;
+    lant_sw_handler.user_callback = fptr; /* NULLPTR de-registers the callback */
+}
 
 void RF_LANT_SW_IRQHandler(void)
 {
