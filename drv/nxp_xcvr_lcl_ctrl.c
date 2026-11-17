@@ -2951,10 +2951,19 @@ xcvrLclStatus_t XCVR_LCL_ConfigLclBlock(xcvr_lcl_rsm_config_t *rsm_settings_ptr,
             else
  #endif                       
             {
+#if defined(NXP_RADIO_GEN) && (NXP_RADIO_GEN>=475)
+              temp                      = toneAntennaIDs_p[7];
+              temp                      = toneAntennaIDs_p[6] | (temp << 4U);
+              temp                      = toneAntennaIDs_p[5] | (temp << 4U);
+              temp                      = toneAntennaIDs_p[4] | (temp << 4U);
+              temp                      = toneAntennaIDs_p[3] | (temp << 4U);
+#else
               temp                      = toneAntennaIDs_p[3];
+#endif
               temp                      = toneAntennaIDs_p[2] | (temp << 4U);
               temp                      = toneAntennaIDs_p[1] | (temp << 4U);
               temp                      = toneAntennaIDs_p[0] | (temp << 4U);
+
               XCVR_MISC->LCL_GPIO_CTRL0 = temp;
             }
             
