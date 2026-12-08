@@ -1,35 +1,42 @@
 {
-  "SPDXID": "SPDXRef-DOCUMENT",
-  "spdxVersion": "SPDX-2.3",
-  "creationInfo": {
-    "created": "2025-08-04T04:54:57Z",
-    "creators": [
-      "Organization: NXP"
+    "SPDXID": "SPDXRef-DOCUMENT",
+    "spdxVersion": "SPDX-2.3",
+    "creationInfo": {
+        "created": "2026-12-08T15:49:14Z",
+        "creators": [
+            "Organization: COMPANY NAME",
+            "Tool: Black Duck Hub - 2026.7.2"
+        ],
+        "licenseListVersion": "3.28"
+    },
+    "name": "mcux-sdk-middleware-xcvr-v26.12.00",
+    "dataLicense": "CC0-1.0",
+    "documentNamespace": "https://blackducksoftware.github.io/spdx/mcux-sdk-middleware-xcvr-0e8ee70b-7967-421c-bd18-eb48d813dcac",
+    "packages": [
+        {
+            "SPDXID": "SPDXRef-package-e0daa0ce-7593-4b06-b4da-7831d8e991f2",
+            "downloadLocation": "NOASSERTION",
+            "externalRefs": [
+                {
+                    "referenceCategory": "OTHER",
+                    "referenceLocator": "e0daa0ce-7593-4b06-b4da-7831d8e991f2",
+                    "referenceType": "BlackDuck-Version"
+                }
+            ],
+            "filesAnalyzed": false,
+            "licenseConcluded": "(BSD-3-Clause)",
+            "licenseDeclared": "(BSD-3-Clause)",
+            "name": "mcux-sdk-middleware-xcvr",
+            "originator": "Organization: NXP",
+            "supplier": "Organization: mcux-sdk-middleware-xcvr",
+            "versionInfo": "v26.12.00"
+        }
     ],
-    "licenseListVersion": "3.20"
-  },
-  "name": "mcux-sdk-middleware-xcvr-v25.09.00-pvw2",
-  "dataLicense": "CC0-1.0",
-  "documentNamespace": "https://nxp.com/spdx/9f810d7f-96a7-4848-9c12-7984266780be",
-  "packages": [
-    {
-      "SPDXID": "SPDXRef-package-9f810d7f-96a7-4848-9c12-7984266780be",
-      "name": "mcux-sdk-middleware-xcvr",
-      "versionInfo": "v25.09.00-pvw2",
-      "licenseConcluded": "(BSD-3-Clause)",
-      "licenseDeclared": "(BSD-3-Clause)",
-      "downloadLocation": "https://github.com/nxp-mcuxpresso/mcux-sdk-middleware-xcvr",
-      "originator": "Organization: NXP",
-      "supplier": "NOASSERTION",
-      "externalRefs": [],
-      "filesAnalyzed": false
-    }
-  ],
-  "relationships": [
-    {
-      "spdxElementId": "SPDXRef-DOCUMENT",
-      "relationshipType": "DESCRIBES",
-      "relatedSpdxElement": "SPDXRef-package-9f810d7f-96a7-4848-9c12-7984266780be"
-    }
-  ]
+    "relationships": [
+        {
+            "spdxElementId": "SPDXRef-DOCUMENT",
+            "relationshipType": "DESCRIBES",
+            "relatedSpdxElement": "SPDXRef-package-e0daa0ce-7593-4b06-b4da-7831d8e991f2"
+        }
+    ]
 }

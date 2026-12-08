@@ -1,8 +1,0 @@
-Release Name: Connectivity Middleware Transceiver Driver
-Release Version: 2.1.14
-Release Location: https://github.com/nxp-mcuxpresso/mcux-sdk-middleware-xcvr
-Outgoing License: BSD-3-Clause
-License File: LICENSE.txt                   
-Format: source code, header files                 
-Description: Connectivity Middleware Transceiver Driver to enable narrowband radio (2.4GHz) on KW4x SoCs.               
-Origin: NXP (BSD-3-Clause) 
